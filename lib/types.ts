@@ -1,0 +1,71 @@
+export type Profile = {
+  id: string;
+  name: string;
+  department: string;
+  interests: string[];
+  skills: string[];
+  roles: string[];
+  hours: number | null;
+};
+export type Catalog = { fields: Record<string, string[]>; domains: string[] };
+export type Summary = {
+  id: string;
+  kind: "Thesis" | "Research";
+  stage: string;
+  title: string;
+  domain: string;
+  subdomain: string | null;
+  roles: string[];
+  skills: string[];
+  hours: number | null;
+  places: number;
+  state: string;
+  created_at: string;
+};
+export type Detail = Summary & {
+  owner?: string;
+  author?: string;
+  department?: string;
+  description?: string;
+  existing?: number;
+  capacity?: number;
+  accepted?: number;
+  supervisor?: string;
+  supervisor_name?: string | null;
+  meeting?: string | null;
+  deadline?: string | null;
+  closed?: boolean;
+  mine?: boolean;
+  contact?: string | null;
+  application?: string | null;
+};
+export type Application = {
+  id: string;
+  post_id: string;
+  title: string;
+  review: boolean;
+  status: string;
+  state: string;
+  intro: string;
+  role: string;
+  hours: number | null;
+  name: string;
+  interests: string[];
+  department: string;
+  author: string;
+  contact: string | null;
+  own_contact: string | null;
+};
+export type Thread = {
+  id: string;
+  post_id: string;
+  title: string;
+  hidden: boolean;
+  other: string;
+  messages: { body: string; mine: boolean; created_at: string }[];
+};
+export type Activity = {
+  posts: (Summary & { closed: boolean; hidden: boolean })[];
+  applications: Application[];
+  threads: Thread[];
+};

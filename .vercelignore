@@ -1,0 +1,16 @@
+.local/
+.env*
+.next/
+node_modules/
+test-results/
+playwright-report/
+coverage/
+supabase/.temp/
+supabase/.branches/
+tests/local-fixtures.sql
+IDEA Show Admin/
+BUILD_STATE.md
+RESEARCHMATE_BUILD_PROMPT.md
+AGENTS.md
+CLAUDE.md
+.DS_Store
