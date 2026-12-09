@@ -1,163 +1,63 @@
 # ResearchMate AIUB
 
-A mobile-first campus noticeboard for **AIUB** students to find partners for thesis or independent research projects. Guests can browse public project summaries, while verified students can publish opportunities, discover profile-fit matches, ask private post-specific questions, apply to join teams, and exchange consented contact emails upon acceptance.
+**Live app** · [researchmate.shanzidemon.com](https://researchmate.shanzidemon.com)
 
-> **Note:** ResearchMate AIUB is an independent student project.
+ResearchMate is an independent, mobile-first project that helps AIUB students find teammates for a thesis or research project. Anyone can browse opportunities. Students sign in with a one-time code sent to their `@student.aiub.edu` email to post, ask questions, or apply.
 
----
+## How it works
 
-## Key Features
+- **Explore** — Search in English or Bangla. Filter by academic field, open places, or how well a project fits your skills and weekly availability.
+- **Post** — Describe your research idea, the roles you need, your supervisor status, and the application deadline.
+- **My Activity** — Follow applications and private questions in one place. When a team accepts an applicant, both sides can see the contact addresses they agreed to share.
 
-- **Verified Student Identity:** Passwordless 6-digit email OTP verification restricted to allowed campus domains (default `student.aiub.edu`), enforced at both the Supabase Auth signup hook and the PostgreSQL data boundary.
-- **Structured Opportunity Posts:** Supports **Thesis** and **Research** tracks (*Topic decided* or *Open to ideas*), academic domains and subdomains, team capacity tracking, required roles, skill tags, weekly hour commitment, supervisor status, and `Asia/Dhaka` deadlines.
-- **Explainable Profile Fit:** Highlights matching skills and compatible weekly availability (*"Fits my profile"*) without external AI APIs, with full support for English, Bangla, and mixed-language content.
-- **Private Q&A & Safe Decisions:** Post-specific 1-on-1 question threads, concurrency-safe application acceptance inside PostgreSQL transactions, and private contact email sharing strictly between accepted teammates.
-- **Database-Enforced Privacy:** Private tables live in an unexposed `rm` schema protected by Row-Level Security (RLS) and tightly scoped `public` RPC functions, plus built-in hourly rate limits and post reporting.
+Built with Next.js 16, React 19, TypeScript, Supabase Auth, and PostgreSQL 17.
 
----
+## Run locally
 
-## Tech Stack
+Install Node.js 24 and npm 11. From the project directory, run `npm ci`, then choose a setup below.
 
-- **Framework:** Next.js 16 (App Router, Server Actions), React 19, TypeScript 6
-- **Auth & Database:** Supabase Auth (`@supabase/ssr`), PostgreSQL 17 (RLS + transactional RPCs)
-- **Typography & UI:** Self-hosted DM Sans, IBM Plex Mono, and Noto Sans Bengali (Fontsource), Lucide Icons
-- **Testing:** Node.js test runner (unit + disposable PostgreSQL integration suite), Playwright E2E + Axe accessibility checks
-
----
-
-## Project Structure
-
-```text
-├── app/                  # Next.js App Router pages, layouts, and server actions
-├── components/           # UI components (Board, PostForm, Activity, DetailActions, Shell)
-├── lib/                  # Domain model, fit matching, types, and Supabase SSR helpers
-├── scripts/              # Native macOS arm64 local stack & fixture seed scripts
-├── supabase/
-│   ├── config.toml       # Local Supabase CLI configuration
-│   ├── migrations/       # Ordered PostgreSQL schema, RLS, and RPC migrations
-│   └── templates/        # 6-digit OTP verification email HTML template
-├── tests/                # Unit tests, PostgreSQL integration tests, and Playwright E2E specs
-└── proxy.ts              # Next.js request proxy for SSR session refresh & cache headers
-```
-
----
-
-## Getting Started
-
-### Prerequisites
-
-- **Node.js** `24.x` (`.nvmrc` pins `24.23.0`)
-- **npm** `11.x`
-
-### Option A: Native Local Stack (macOS Apple Silicon — No Docker Required)
-
-On Apple Silicon (`darwin-arm64`), the repository includes a self-contained local runner that downloads checksum-pinned Supabase Auth, PostgREST, and Mailpit binaries into `.local/` and manages an embedded PostgreSQL 17 instance:
+### Apple Silicon Mac
 
 ```sh
-nvm install
-nvm use
-npm ci
 npm run local
 ```
 
-- **Web App:** http://127.0.0.1:3000
-- **Local Verification Inbox (Mailpit):** http://127.0.0.1:54324
+This starts the app, database, authentication service, and local email inbox. To add sample opportunities, run `npm run local:seed` in a second terminal. Press `Ctrl+C` in the first terminal to stop the stack.
 
-To sign in locally, enter any `@student.aiub.edu` address, open Mailpit at `http://127.0.0.1:54324` to copy the 6-digit OTP code, and complete your profile. Press `Ctrl+C` to stop all local services.
+### Docker
 
-*(Optional)* To load sample opportunities into a disposable local stack:
-
-```sh
-npm run local:seed
-```
-
-### Option B: Docker + Supabase CLI (Cross-Platform)
-
-On Linux, Windows, or Intel macOS with Docker running:
+With Docker running, start Supabase and display its local connection settings.
 
 ```sh
-npm ci
 npm exec -- supabase start
 npm exec -- supabase status
-cp .env.example .env.local
 ```
 
-Update `.env.local` with the local API URL and publishable (`anon`) key printed by `supabase status`, then start Next.js:
+Copy [.env.example](.env.example) to `.env.local`. Set `NEXT_PUBLIC_SUPABASE_URL` to the local API URL and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` to the local publishable or anon key. Then run `npm run dev`. To stop Supabase, run `npm exec -- supabase stop`.
 
-```sh
-npm run dev
-```
+### Try the local app
 
-- **Web App:** http://localhost:3000
-- **Local Verification Inbox:** http://localhost:54324
-- **Stop Services:** `npm exec -- supabase stop`
+Open the [local app](http://127.0.0.1:3000). To try the student flow, sign in with a test address such as `demo@student.aiub.edu`, copy the six-digit code from the [local email inbox](http://127.0.0.1:54324), and complete your profile.
 
----
+## Testing
 
-## Environment Variables
-
-The Next.js app only requires two public variables (see `.env.example`). All mutations execute with the authenticated student's session—no service-role key is exposed to or required by the web server.
-
-| Variable | Description |
+| Command | What it checks |
 | --- | --- |
-| `NEXT_PUBLIC_SUPABASE_URL` | Supabase project API URL (or `http://127.0.0.1:54321` locally) |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable / `anon` key |
+| `npm run lint` and `npm run typecheck` | Lint rules and TypeScript types |
+| `npm test` | Profile matching, search, deadlines, and sign-in redirects |
+| `npm run test:db` | Database permissions and concurrent applications in a disposable PostgreSQL instance |
+| `npm run test:e2e` | Browsing, mobile layouts, accessibility, and the student application flow |
+| `npm run build` | Production build |
 
----
+Browser tests expect the app and sample opportunities on the local stack. For the Mac setup, use `npm run local:seed`. For Docker, load [the test data](tests/local-fixtures.sql) with `npm exec -- supabase db query --file tests/local-fixtures.sql`. Install the browsers once with `npm exec -- playwright install chromium firefox webkit`.
 
-## Hosted Deployment (Supabase + Vercel)
+## Deployment
 
-1. **Database Migrations:** Push the ordered migrations in `supabase/migrations/` to your hosted Supabase project:
-   ```sh
-   npm exec -- supabase login
-   npm exec -- supabase db push --remote=PROJECT_REF --dry-run
-   npm exec -- supabase db push --remote=PROJECT_REF
-   ```
-2. **Data API Exposure:** Keep `rm` **unexposed** in Supabase Data API settings; expose only `public`.
-3. **Allowed Student Domains:** `rm.allowed_domains` is seeded with `student.aiub.edu`. Adjust rows in `rm.allowed_domains` if additional campus domains are needed.
-4. **Auth & Signup Hook:**
-   - Enable Email OTP sign-in (6-digit OTP, 600s expiry, 60s resend interval) and disable anonymous/unused providers.
-   - Copy `supabase/templates/code.html` into **Confirm signup** and **Magic link** email templates.
-   - Enable **Authentication → Hooks → Before User Created → Postgres → `public.student_signup`**.
-   - Configure custom SMTP and set **Site URL** to your exact production HTTPS origin.
-5. **Vercel:** Import the repository with the Next.js preset, set **Node.js Version** to `24.x`, configure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and deploy.
-
-### Moderation
-
-Signed-in students can report inappropriate posts. Project operators can inspect reports and hide a post via the Supabase SQL Editor:
-
-```sql
-select r.post_id, p.title, r.reason, r.created_at
-from rm.reports r
-join rm.posts p on p.id = r.post_id
-order by r.created_at desc;
-
-update rm.posts
-set hidden = true, updated_at = now()
-where id = 'REVIEWED-POST-UUID';
-```
-
----
-
-## Verification & Testing
-
-```sh
-npm run lint        # ESLint (zero warnings allowed)
-npm run typecheck   # Next.js route typegen + TypeScript strict check
-npm test            # Unit tests (fit matching, Bangla search, deadlines, mailto encoding)
-npm run test:db     # Disposable PostgreSQL 17 integration & concurrency tests
-npm run build       # Production Next.js build
-```
-
-For end-to-end Playwright browser tests (run only against a dedicated local development stack):
-
-```sh
-npm exec -- playwright install chromium firefox webkit
-npm run test:e2e
-```
-
----
+1. Sign in with `npm exec -- supabase login`. Replace `PROJECT_REF` with your Supabase project reference and preview the [database migrations](supabase/migrations) with `npm exec -- supabase db push --remote=PROJECT_REF --dry-run`. Run it again without `--dry-run` to apply them.
+2. Expose only the `public` schema in the Supabase Data API. Enable the **Before User Created** hook using `public.student_signup`. The student domain allowlist is stored in `rm.allowed_domains`.
+3. Enable email sign-in and confirmation. Configure SMTP and set **Site URL** to the live app URL. Use the [sign-up template](supabase/templates/confirmation.html) and [sign-in template](supabase/templates/code.html) with the subjects and six-digit code settings in [supabase/config.toml](supabase/config.toml).
+4. In Vercel, select the Next.js preset and Node.js 24. Set the two variables from [.env.example](.env.example) to the hosted Supabase URL and publishable key before deploying.
 
 ## License
 
-Released under the [MIT License](LICENSE).
+[MIT License](LICENSE)
